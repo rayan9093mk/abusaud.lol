@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= profile.displayName || profile.username %></title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --profile-color: <%= profile.accent || profile.color || '#1687ff' %>;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #02070d;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* =========================
+           BACKGROUND
+        ========================= */
+
+        .page-background {
+            position: fixed;
+            inset: 0;
+            z-index: -5;
+            background:
+                radial-gradient(
+                    circle at 50% 30%,
+                    color-mix(in srgb, var(--profile-color) 18%, transparent),
+                    transparent 45%
+                ),
+                #02070d;
+        }
+
+        <% if (profile.backgroundImage || (profile.background === 'banner' && profile.banner)) { %>
+        .page-background {
+            background-image:
+                linear-gradient(
+                    rgba(2, 7, 13, 0.48),
+                    rgba(2, 7, 13, 0.78)
+                ),
+                url("<%= profile.backgroundImage || profile.banner %>");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        <% } %>
+
+        .background-blur {
+            position: fixed;
+            inset: -40px;
+            z-index: -4;
+            pointer-events: none;
+
+            <% if (profile.backgroundImage || (profile.background === 'banner' && profile.banner)) { %>
+            background: url("<%= profile.backgroundImage || profile.banner %>") center / cover;
+            filter: blur(30px);
+            opacity: .25;
+            <% } else { %>
+            background:
+                radial-gradient(
+                    circle at 50% 40%,
+                    var(--profile-color),
+                    transparent 35%
+                );
+            filter: blur(100px);
+            opacity: .08;
+            <% } %>
+        }
+
+        .background-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                radial-gradient(
+                    circle at center,
+                    transparent 10%,
+                    rgba(2, 7, 13, .45) 70%,
+                    rgba(2, 7, 13, .9)
+                );
+        }
+
+        /* =========================
+           PAGE
+        ========================= */
+
+        .profile-page {
+            width: 100%;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 45px 20px;
+        }
+
+        /* =========================
+           PROFILE CARD
+        ========================= */
+
+        .profile-card {
+            width: min(500px, 100%);
+            min-height: 0;
+
+            position: relative;
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(7, 20, 32, .96),
+                    rgba(2, 10, 18, .98)
+                );
+
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 28px;
+
+            box-shadow:
+                0 35px 100px rgba(0,0,0,.65),
+                0 0 70px color-mix(
+                    in srgb,
+                    var(--profile-color) 10%,
+                    transparent
+                );
+
+            backdrop-filter: blur(25px);
+
+            animation: profileAppear .7s ease both;
+        }
+
+        @keyframes profileAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* =========================
+           TOP BANNER
+        ========================= */
+
+        .profile-banner {
+            height: 150px;
+            width: 100%;
+
+            position: relative;
+            overflow: hidden;
+
+            background:
+                radial-gradient(
+                    circle at 50% 50%,
+                    color-mix(
+                        in srgb,
+                        var(--profile-color) 30%,
+                        transparent
+                    ),
+                    transparent 65%
+                ),
+                #06101a;
+        }
+
+        <% if (profile.banner) { %>
+        .profile-banner {
+            background-image:
+                linear-gradient(
+                    rgba(2, 7, 13, .12),
+                    rgba(2, 7, 13, .5)
+                ),
+                url("<%= profile.banner %>");
+            background-size: cover;
+            background-position: center;
+        }
+        <% } %>
+
+        .banner-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+
+            left: 50%;
+            top: 50%;
+
+            transform: translate(-50%, -50%);
+
+            background: var(--profile-color);
+            filter: blur(100px);
+
+            opacity: .12;
+            pointer-events: none;
+        }
+
+        /* =========================
+           AVATAR
+        ========================= */
+
+        .avatar-wrapper {
+            position: absolute;
+
+            top: 112px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 86px;
+            height: 86px;
+
+            padding: 5px;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--profile-color),
+                    rgba(255,255,255,.12)
+                );
+
+            box-shadow:
+                0 0 0 5px rgba(2, 10, 18, .95),
+                0 0 35px color-mix(
+                    in srgb,
+                    var(--profile-color) 30%,
+                    transparent
+                );
+
+            z-index: 5;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            border-radius: 50%;
+            display: block;
+
+            background: #07131e;
+        }
+
+        /* =========================
+           PROFILE CONTENT
+        ========================= */
+
+        .profile-content {
+            text-align: center;
+
+            padding:
+                54px 28px
+                26px;
+        }
+
+        .online-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            margin-bottom: 7px;
+
+            color: var(--profile-color);
+
+            font-size: 11px;
+            font-weight: 800;
+
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: var(--profile-color);
+
+            box-shadow:
+                0 0 12px var(--profile-color);
+        }
+
+        .username {
+            margin: 0;
+
+            font-size: 30px;
+            line-height: 1.2;
+
+            font-weight: 800;
+
+            letter-spacing: -.8px;
+
+            color: #fff;
+        }
+
+        .handle {
+            margin-top: 5px;
+
+            color: var(--profile-color);
+
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .bio {
+            max-width: 440px;
+
+            margin: 14px auto 0;
+
+            color: #91a4b7;
+
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* =========================
+           SOCIAL BUTTONS
+        ========================= */
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+
+            margin-top: 22px;
+        }
+
+        .social-button {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #9eb1c3;
+
+            text-decoration: none;
+
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 13px;
+
+            background: rgba(255,255,255,.025);
+
+            transition:
+                transform .25s ease,
+                color .25s ease,
+                background .25s ease,
+                border-color .25s ease,
+                box-shadow .25s ease;
+        }
+
+        .social-button:hover {
+            color: #fff;
+
+            transform:
+                translateY(-4px);
+
+            background:
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 15%,
+                    rgba(255,255,255,.02)
+                );
+
+            border-color:
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 45%,
+                    transparent
+                );
+
+            box-shadow:
+                0 10px 30px
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 16%,
+                    transparent
+                );
+        }
+
+        .social-button i {
+            font-size: 17px;
+        }
+
+        /* =========================
+           LINKS
+        ========================= */
+
+        .links-section {
+            margin-top: 24px;
+        }
+
+        .links-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 12px;
+
+            color: #708499;
+
+            font-size: 10px;
+            font-weight: 700;
+
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .links-count {
+            color: #52687c;
+        }
+
+        .profile-links {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        /* =========================
+           LINK BUTTON
+        ========================= */
+
+        .profile-link {
+            min-height: 92px;
+
+            display: flex;
+
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            position: relative;
+
+            overflow: hidden;
+
+            color: #fff;
+            text-decoration: none;
+
+            border: 1px solid rgba(255,255,255,.065);
+            border-radius: 18px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(9, 28, 43, .8),
+                    rgba(4, 15, 25, .9)
+                );
+
+            transition:
+                transform .3s ease,
+                border-color .3s ease,
+                box-shadow .3s ease,
+                background .3s ease;
+        }
+
+        .profile-link::before {
+            content: "";
+
+            position: absolute;
+
+            width: 130px;
+            height: 130px;
+
+            top: -80px;
+            right: -70px;
+
+            border-radius: 50%;
+
+            background:
+                var(--profile-color);
+
+            filter: blur(50px);
+
+            opacity: .05;
+
+            transition: opacity .3s ease;
+        }
+
+        .profile-link:hover {
+            transform: translateY(-5px);
+
+            border-color:
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 38%,
+                    transparent
+                );
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(10, 32, 51, .95),
+                    rgba(3, 16, 27, .95)
+                );
+
+            box-shadow:
+                0 15px 35px
+                rgba(0,0,0,.35),
+                0 0 30px
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 8%,
+                    transparent
+                );
+        }
+
+        .profile-link:hover::before {
+            opacity: .18;
+        }
+
+        .link-icon {
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background:
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 90%,
+                    #000
+                );
+
+            color: #fff;
+
+            box-shadow:
+                0 8px 25px
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 22%,
+                    transparent
+                );
+        }
+
+        .link-icon i {
+            font-size: 18px;
+        }
+
+        .link-name {
+            font-size: 13px;
+            font-weight: 700;
+
+            color: #d9e5ef;
+        }
+
+        /* =========================
+           EMPTY LINKS
+        ========================= */
+
+        .no-links {
+            padding: 28px;
+
+            text-align: center;
+
+            color: #607387;
+
+            border: 1px dashed rgba(255,255,255,.07);
+            border-radius: 17px;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .profile-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            margin-top: 18px;
+
+            color: #506579;
+
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .view-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: var(--profile-color);
+
+            box-shadow:
+                0 0 10px var(--profile-color);
+        }
+
+        /* =========================
+           MUSIC PLAYER
+        ========================= */
+
+        .music-player {
+            position: fixed;
+
+            left: 20px;
+            bottom: 20px;
+
+            z-index: 100;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 9px 11px;
+
+            background:
+                rgba(4, 14, 23, .88);
+
+            border:
+                1px solid rgba(255,255,255,.07);
+
+            border-radius: 15px;
+
+            backdrop-filter: blur(20px);
+
+            box-shadow:
+                0 15px 40px rgba(0,0,0,.4);
+        }
+
+        .music-info {
+            max-width: 100px;
+
+            overflow: hidden;
+
+            color: #8498ab;
+
+            font-size: 10px;
+
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .music-button {
+            width: 40px;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 0;
+            border-radius: 12px;
+
+            background: var(--profile-color);
+            color: #fff;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 0 20px
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 25%,
+                    transparent
+                );
+
+            transition:
+                transform .2s ease;
+        }
+
+        .music-button:hover {
+            transform: scale(1.06);
+        }
+
+        /* =========================
+           OWNER EDIT BUTTON
+        ========================= */
+
+        .owner-edit {
+            position: fixed;
+
+            top: 20px;
+            left: 20px;
+
+            z-index: 200;
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 11px 16px;
+
+            color: #fff;
+            text-decoration: none;
+
+            background:
+                rgba(5, 17, 28, .9);
+
+            border:
+                1px solid
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 30%,
+                    transparent
+                );
+
+            border-radius: 13px;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            backdrop-filter: blur(15px);
+
+            transition:
+                .25s ease;
+        }
+
+        .owner-edit:hover {
+            transform: translateY(-2px);
+
+            background:
+                color-mix(
+                    in srgb,
+                    var(--profile-color) 15%,
+                    rgba(5,17,28,.9)
+                );
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 650px) {
+
+            .profile-page {
+                padding: 25px 14px;
+                align-items: flex-start;
+            }
+
+            .profile-card {
+                width: 100%;
+                min-height: 0;
+
+                border-radius: 22px;
+            }
+
+            .profile-banner {
+                height: 125px;
+            }
+
+            .avatar-wrapper {
+                top: 92px;
+
+                width: 76px;
+                height: 76px;
+            }
+
+            .profile-content {
+                padding:
+                    48px 18px
+                    22px;
+            }
+
+            .username {
+                font-size: 25px;
+            }
+
+            .bio {
+                font-size: 13px;
+            }
+
+            .profile-links {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .profile-link {
+                min-height: 82px;
+            }
+
+            .music-player {
+                left: 12px;
+                bottom: 12px;
+            }
+
+            .owner-edit {
+                top: 12px;
+                left: 12px;
+            }
+        }
+
+        @media (max-width: 390px) {
+
+            .profile-links {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-link {
+                min-height: 90px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background -->
+    <div class="page-background"></div>
+    <div class="background-blur"></div>
+    <div class="background-overlay"></div>
+
+
+    <!-- Owner Edit -->
+    <% if (isOwner) { %>
+        <a href="/dashboard" class="owner-edit">
+            <i class="fa-solid fa-pen"></i>
+            تعديل صفحتي
+        </a>
+    <% } %>
+
+
+    <main class="profile-page">
+
+        <section class="profile-card">
+
+            <!-- Banner -->
+            <div class="profile-banner">
+
+                <div class="banner-glow"></div>
+
+            </div>
+
+
+            <!-- Avatar -->
+            <div class="avatar-wrapper">
+
+                <img
+                    class="avatar"
+                    src="<%= profile.avatar || '/images/default-avatar.png' %>"
+                    alt="<%= profile.username %>"
+                >
+
+            </div>
+
+
+            <!-- Content -->
+            <div class="profile-content">
+
+                <!-- Online -->
+                <div class="online-status">
+                    <span class="online-dot"></span>
+                    ONLINE
+                </div>
+
+
+                <!-- Handle -->
+                <div class="handle">
+                    @<%= profile.username %>
+                </div>
+
+
+                <!-- Name -->
+                <h1 class="username">
+                    <%= profile.displayName || profile.username %>
+                </h1>
+
+
+                <!-- Bio -->
+                <% if (profile.bio) { %>
+
+                    <div class="bio">
+                        <%= profile.bio %>
+                    </div>
+
+                <% } %>
+
+
+                <!-- Social -->
+                <% if (
+                    (profile.socials && profile.socials.discord) ||
+                    (profile.socials && profile.socials.tiktok) ||
+                    (profile.socials && profile.socials.instagram) ||
+                    (profile.socials && profile.socials.youtube) ||
+                    (profile.socials && profile.socials.twitter)
+                ) { %>
+
+                    <div class="social-links">
+
+                        <% if (profile.socials.discord) { %>
+
+                            <a
+                                class="social-button"
+                                href="<%= profile.socials.discord %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <i class="fa-brands fa-discord"></i>
+                            </a>
+
+                        <% } %>
+
+
+                        <% if (profile.socials.tiktok) { %>
+
+                            <a
+                                class="social-button"
+                                href="<%= profile.socials.tiktok %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <i class="fa-brands fa-tiktok"></i>
+                            </a>
+
+                        <% } %>
+
+
+                        <% if (profile.socials.instagram) { %>
+
+                            <a
+                                class="social-button"
+                                href="<%= profile.socials.instagram %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <i class="fa-brands fa-instagram"></i>
+                            </a>
+
+                        <% } %>
+
+
+                        <% if (profile.socials.youtube) { %>
+
+                            <a
+                                class="social-button"
+                                href="<%= profile.socials.youtube %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <i class="fa-brands fa-youtube"></i>
+                            </a>
+
+                        <% } %>
+
+
+                        <% if (profile.socials.twitter) { %>
+
+                            <a
+                                class="social-button"
+                                href="<%= profile.socials.twitter %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <i class="fa-brands fa-x-twitter"></i>
+                            </a>
+
+                        <% } %>
+
+                    </div>
+
+                <% } %>
+
+
+                <!-- Links -->
+                <div class="links-section">
+
+                    <div class="links-header">
+
+                        <span>
+                            MY LINKS
+                        </span>
+
+                        <span class="links-count">
+                            <%= (profile.links || []).length %>
+                        </span>
+
+                    </div>
+
+
+                    <% if (profile.links && profile.links.length > 0) { %>
+
+                        <div class="profile-links">
+
+                            <% profile.links.forEach(function(link) { %>
+
+                                <a
+                                    class="profile-link"
+                                    href="<%= link.url %>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+
+                                    <div class="link-icon">
+
+                                        <% 
+                                            const platform =
+                                                (link.platform || link.title || link.name || link.url || '')
+                                                .toLowerCase();
+                                        %>
+
+                                        <% if (platform.includes('discord')) { %>
+
+                                            <i class="fa-brands fa-discord"></i>
+
+                                        <% } else if (platform.includes('tiktok')) { %>
+
+                                            <i class="fa-brands fa-tiktok"></i>
+
+                                        <% } else if (platform.includes('instagram')) { %>
+
+                                            <i class="fa-brands fa-instagram"></i>
+
+                                        <% } else if (platform.includes('youtube')) { %>
+
+                                            <i class="fa-brands fa-youtube"></i>
+
+                                        <% } else if (
+                                            platform.includes('twitter') ||
+                                            platform === 'x'
+                                        ) { %>
+
+                                            <i class="fa-brands fa-x-twitter"></i>
+
+                                        <% } else if (platform.includes('github')) { %>
+
+                                            <i class="fa-brands fa-github"></i>
+
+                                        <% } else if (platform.includes('spotify')) { %>
+
+                                            <i class="fa-brands fa-spotify"></i>
+
+                                        <% } else if (platform.includes('telegram')) { %>
+
+                                            <i class="fa-brands fa-telegram"></i>
+
+                                        <% } else if (platform.includes('twitch')) { %>
+
+                                            <i class="fa-brands fa-twitch"></i>
+
+                                        <% } else { %>
+
+                                            <i class="fa-solid fa-link"></i>
+
+                                        <% } %>
+
+                                    </div>
+
+
+                                    <div class="link-name">
+                                        <%= link.title || link.name || link.platform || 'Link' %>
+                                    </div>
+
+                                </a>
+
+                            <% }); %>
+
+                        </div>
+
+                    <% } else { %>
+
+                        <div class="no-links">
+                            لا توجد روابط حالياً
+                        </div>
+
+                    <% } %>
+
+                </div>
+
+
+                <!-- Views -->
+                <div class="profile-footer">
+
+                    <span class="view-dot"></span>
+
+                    <span>
+                        PROFILE VIEWS
+                        <%= profile.views || 0 %>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Music -->
+    <% if (profile.music) { %>
+
+        <div class="music-player">
+
+            <div class="music-info">
+                <%= profile.musicName || 'Music' %>
+            </div>
+
+            <button
+                type="button"
+                class="music-button"
+                id="musicButton"
+                aria-label="Music"
+            >
+                <i class="fa-solid fa-pause"></i>
+            </button>
+
+        </div>
+
+
+        <audio
+            id="profileMusic"
+            src="<%= profile.music %>"
+            loop
+            preload="auto"
+        ></audio>
+
+    <% } %>
+
+
+    <script>
+
+        /* =========================
+           MUSIC
+        ========================= */
+
+        const music = document.getElementById('profileMusic');
+        const musicButton = document.getElementById('musicButton');
+
+        if (music && musicButton) {
+
+            let musicStarted = false;
+            const autoplayEnabled = <%= profile.autoplay !== false ? 'true' : 'false' %>;
+
+            function startMusic() {
+
+                if (musicStarted) return;
+
+                music.play()
+                    .then(() => {
+
+                        musicStarted = true;
+
+                        musicButton.innerHTML =
+                            '<i class="fa-solid fa-pause"></i>';
+
+                    })
+                    .catch(() => {
+
+                        // Browser blocked autoplay.
+                        // First user interaction will start it.
+
+                    });
+
+            }
+
+            // Try autoplay only when enabled in the dashboard
+            if (autoplayEnabled) startMusic();
+
+
+            // Start after first interaction if browser blocks autoplay
+            document.addEventListener(
+                'click',
+                startMusic,
+                { once: true }
+            );
+
+
+            musicButton.addEventListener('click', function(event) {
+
+                event.stopPropagation();
+
+                if (music.paused) {
+
+                    music.play();
+
+                    musicButton.innerHTML =
+                        '<i class="fa-solid fa-pause"></i>';
+
+                } else {
+
+                    music.pause();
+
+                    musicButton.innerHTML =
+                        '<i class="fa-solid fa-play"></i>';
+
+                }
+
+            });
+
+        }
+
+
+        /* =========================
+           LINK ANIMATION
+        ========================= */
+
+        document.querySelectorAll('.profile-link')
+            .forEach(function(link, index) {
+
+                link.style.animation =
+                    `profileLinkIn .45s ease ${index * .06}s both`;
+
+            });
+
+
+        const style = document.createElement('style');
+
+        style.textContent = `
+
+            @keyframes profileLinkIn {
+
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+            }
+
+        `;
+
+        document.head.appendChild(style);
+
+    </script>
+
+</body>
+</html>

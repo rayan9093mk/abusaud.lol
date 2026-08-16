@@ -1,0 +1,26 @@
+{
+  "abusaud": {
+    "username": "abusaud",
+    "password": "$2a$10$oOD9mpJASE37E/l4bY8NpuUTKjIIULlUPjc.AcvHeS5ejT0dKAq5.",
+    "displayName": "AbuSaud",
+    "bio": "ارحب يالامير\r\nمؤسس الموقع",
+    "avatar": "/uploads/1786876212839-bcfkwqwksz.png",
+    "banner": "/uploads/1786876212846-3p5yit0cn3x.png",
+    "music": "/uploads/1786876212853-8z0gg536tdv.mp3",
+    "musicTitle": "27.mp3",
+    "autoplay": true,
+    "accent": "#075601",
+    "blur": 0,
+    "showViews": true,
+    "background": "banner",
+    "links": [
+      {
+        "title": "Discord",
+        "url": "https://discord.gg/5g7Dz4w4M"
+      }
+    ],
+    "views": 8,
+    "createdAt": "2026-08-16T10:24:16.125Z",
+    "accentRgb": "7,86,1"
+  }
+}

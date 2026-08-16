@@ -1,0 +1,17 @@
+{
+  "name": "abu-links",
+  "version": "4.0.0",
+  "description": "Animated blue profile link platform with platform icons, autoplay music and hourly view deduplication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= mode==="login"?"دخول":"إنشاء حساب" %> — Abu Profile</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="auth-wrap"><a class="logo" href="/">ABU<span>PROFILE</span></a><form class="form-card" method="post" action="<%= mode==="login"?"/login":"/register" %>">
+<h1><%= mode==="login"?"تسجيل الدخول":"أنشئ رابطك الخاص" %></h1><p class="muted"><%= mode==="login"?"ادخل لحسابك وتعديل صفحتك.":"احجز اسمك وابدأ صفحتك خلال دقيقة." %></p>
+<% if(error){%><div class="error"><%=error%></div><%}%>
+<% if(mode==="register"){%><label>الاسم الظاهر</label><input name="displayName" placeholder="Rayan"><%}%>
+<label>اسم الرابط</label><input name="username" placeholder="rayan" required>
+<label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required>
+<button class="btn" type="submit"><%= mode==="login"?"دخول":"إنشاء الحساب" %></button>
+<a class="switch" href="<%=mode==="login"?"/register":"/login"%>"><%=mode==="login"?"ما عندك حساب؟ إنشاء حساب":"عندك حساب؟ تسجيل الدخول"%></a>
+</form></main></body></html>
